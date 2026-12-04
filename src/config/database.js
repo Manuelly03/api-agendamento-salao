@@ -1,4 +1,5 @@
 import { MongoClient } from 'mongodb';
+import 'dotenv/config';
 
 let client;
 let db;
@@ -17,7 +18,6 @@ export async function conectar() {
   return db;
 }
 
-// Retorna o banco conectado. Os models usam esta função para acessar as coleções.
 export function obterBanco() {
   return db;
 }
