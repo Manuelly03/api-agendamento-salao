@@ -10,6 +10,8 @@ API REST desenvolvida em JavaScript com Express.js para realizar o gerenciamento
 - JavaScript
 - Node.js
 - Express.js
+- MongoDB
+- Docker
 - Git
 - GitHub
 
@@ -92,9 +94,9 @@ Criar serviço
 
 Criar agendamento
 {
-  "clienteId": 1,
-   "profissionalId": 1,
-     "servicoId": 1,
+  "clienteId": "ID_DO_CLIENTE",
+   "profissionalId": "ID_DO_PROFISSIONAL",
+     "servicoId": "ID_DO_SERVICO",
  "inicio": "2026-09-30T14:00:00-04:00"
 }
 
@@ -115,20 +117,29 @@ O cancelamento de um agendamento deve respeitar o prazo mínimo definido pelo si
 
 ```text
 src/
+├── config/
 ├── controllers/
-├── data/
+├── models/
 ├── routes/
+├── services/
+├── utils/
 └── server.js
 ```
 
 ## Armazenamento dos dados
-Os dados são armazenados temporariamente em memória.
-Isso significa que os registros são perdidos quando o servidor é reiniciado.
+Os dados são armazenados no MongoDB, executado em um container Docker.
+
+Crie o arquivo `.env` na raiz do projeto:
+```
+MONGODB_URI=mongodb://127.0.0.1:27017
+MONGODB_DB_NAME=agendamento-salao
+```
 
 ## Execução
 Para iniciar a API:
 ```bash
-npm start
+npm run dev
+```
 
 A API pode ser utilizada com ferramentas como Postman, Insomnia ou Thunder Client.
 

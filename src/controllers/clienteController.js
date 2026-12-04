@@ -1,49 +1,51 @@
-import clientes from '../data/clientes.js';
+import * as clienteService from '../services/clienteService.js';
+import { ErroDeValidacao } from '../utils/erros.js';
 
-export function listarClientes(req, res) {
-    res.json(clientes);   
-}
-export function buscarClientePorId(req, res) {
-    const id = Number(req.params.id);
-    const cliente = clientes.find(cliente => cliente.id === id);
-
-    if (!cliente) {
-        return res.status(404).json({ mensagem: 'Cliente não encontrado' });
+function responderErro(res, erro) {
+    if (erro instanceof ErroDeValidacao) {
+        return res.status(erro.status).json({ mensagem: erro.message });
     }
-    res.json(cliente);
+    console.error(erro);
+    res.status(500).json({ mensagem: 'Erro interno do servidor' });
 }
 
-export function criarCliente(req, res) {
-    const novoCliente = {
-        id: clientes.length + 1,
-        nome: req.body.nome,
-        telefone: req.body.telefone,
-        email: req.body.email        
-    };
-    clientes.push(novoCliente);
-    res.status(201).json(novoCliente);      
-}
-
-export function atualizarCliente(req, res) {
-    const id = Number(req.params.id);
-    const cliente = clientes.find(cliente => cliente.id === id);
-
-    if (!cliente) {
-        return res.status(404).json({ mensagem: 'Cliente não encontrado' });
+export async function listarClientes(req, res) {
+    try {
+        res.json(await clienteService.listar());
+    } catch (erro) {
+        responderErro(res, erro);
     }
-
-    cliente.nome = req.body.nome;
-    cliente.telefone = req.body.telefone;
-    cliente.email = req.body.email;
-    res.json(cliente);
 }
 
-export function excluirCliente(req, res) {
-    const id = Number(req.params.id);
-    const indice = clientes.findIndex(cliente => cliente.id === id);
-    if (indice === -1) {
-     return res.status(404).json({ mensagem: 'Cliente não encontrado' });
+export async function criarCliente(req, res) {
+    try {
+        res.status(201).json(await clienteService.criar(req.body));
+    } catch (erro) {
+        responderErro(res, erro);
+    }
 }
-    clientes.splice(indice, 1);
-    res.status(204).send();
+
+export async function buscarClientePorId(req, res) {
+    try {
+        res.json(await clienteService.buscarPorId(req.params.id));
+    } catch (erro) {
+        responderErro(res, erro);
+    }
+}
+
+export async function atualizarCliente(req, res) {
+    try {
+        res.json(await clienteService.atualizar(req.params.id, req.body));
+    } catch (erro) {
+        responderErro(res, erro);
+    }
+}
+
+export async function excluirCliente(req, res) {
+    try {
+        await clienteService.excluir(req.params.id);
+        res.status(204).send();
+    } catch (erro) {
+        responderErro(res, erro);
+    }
 }

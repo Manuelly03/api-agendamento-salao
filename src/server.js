@@ -3,6 +3,8 @@ import clienteRoutes from './routes/clienteRoutes.js'
 import profissionalRoutes from './routes/profissionalRoutes.js'
 import servicosRoutes from './routes/servicosRoutes.js';
 import agendamentoRoutes from './routes/agendamentoRoutes.js'
+import { conectar } from './config/database.js';
+
 const app = express();
 
 app.use((req, res, next) => {
@@ -31,11 +33,15 @@ app.get('/', (req, res) => {
 mensagem: 'API de Agendamento para Salão de Beleza'
     });
 });
+
 const PORT = 3000;
 
-app.listen(PORT, () => {
-console.log(`Servidor rodando em http://localhost:${PORT}`);
+async function iniciarServidor() {
+    await conectar();
 
-});
+    app.listen(PORT, () => {
+        console.log(`Servidor rodando em http://localhost:${PORT}`);
+    });
+}
 
-
+iniciarServidor().catch(console.error);

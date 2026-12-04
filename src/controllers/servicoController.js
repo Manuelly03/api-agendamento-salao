@@ -1,46 +1,51 @@
-import servicos from '../data/servicos.js';
+import * as servicoService from '../services/servicoService.js';
+import { ErroDeValidacao } from '../utils/erros.js';
 
-export function listarServicos(req, res) {
-    res.json(servicos);
-}
-export function criarServico(req, res) {
-    const novoServico = {
-        id: servicos.length + 1,
-        nome: req.body.nome,
-        duracaoMinutos: req.body.duracaoMinutos,
-        preco: req.body.preco
-    };
-    servicos.push(novoServico);
-    res.status(201).json(novoServico);
-}
-
-export function buscarServicoPorId(req, res) {
-    const id = Number(req.params.id);
-    const servico = servicos.find(servico => servico.id === id);
-    if (!servico) {
-        return res.status(404).json({ message: 'Serviço não encontrado!' });
+function responderErro(res, erro) {
+    if (erro instanceof ErroDeValidacao) {
+        return res.status(erro.status).json({ message: erro.message });
     }
-    res.json(servico);
+    console.error(erro);
+    res.status(500).json({ message: 'Erro interno do servidor' });
 }
 
-export function atualizarServico(req, res) {
-    const id = Number(req.params.id);
-    const servico = servicos.find(servico => servico.id === id);
-    if (!servico) {
-    return res.status(404).json({ message: 'Serviço não encontrado!' });
-}
- servico.nome = req.body.nome;
-servico.duracaoMinutos = req.body.duracaoMinutos;
-servico.preco = req.body.preco;
-
- res.json(servico);
-}
-export function excluirServico(req, res) {
-    const id = Number(req.params.id);
-    const indice = servicos.findIndex(servico => servico.id === id);
-    if (indice === -1) {
-        return res.status(404).json({ message: 'Serviço não encontrado!' });
+export async function listarServicos(req, res) {
+    try {
+        res.json(await servicoService.listar());
+    } catch (erro) {
+        responderErro(res, erro);
     }
-    servicos.splice(indice, 1);
-    res.status(204).send();
+}
+
+export async function criarServico(req, res) {
+    try {
+        res.status(201).json(await servicoService.criar(req.body));
+    } catch (erro) {
+        responderErro(res, erro);
+    }
+}
+
+export async function buscarServicoPorId(req, res) {
+    try {
+        res.json(await servicoService.buscarPorId(req.params.id));
+    } catch (erro) {
+        responderErro(res, erro);
+    }
+}
+
+export async function atualizarServico(req, res) {
+    try {
+        res.json(await servicoService.atualizar(req.params.id, req.body));
+    } catch (erro) {
+        responderErro(res, erro);
+    }
+}
+
+export async function excluirServico(req, res) {
+    try {
+        await servicoService.excluir(req.params.id);
+        res.status(204).send();
+    } catch (erro) {
+        responderErro(res, erro);
+    }
 }
